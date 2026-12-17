@@ -1,29 +1,44 @@
-"""Step 6: save the model, then load it later to predict on new transactions."""
+"""Step 6: save a single pipeline artifact (with tuned threshold), then predict on new transactions."""
 import os
 import joblib
 import pandas as pd
 
-from config import MODEL_DIR, SCALE_COLS
+from config import MODEL_DIR, MODEL_BUNDLE_PATH
 
 
-def save_artifacts(model, scaler, columns):
+def save_artifacts(inference_pipeline, threshold, columns):
+    """Save preprocessing + model + tuned threshold + column order in ONE file."""
     os.makedirs(MODEL_DIR, exist_ok=True)
-    joblib.dump(model, f"{MODEL_DIR}/fraud_model.pkl")
-    joblib.dump(scaler, f"{MODEL_DIR}/scaler.pkl")
-    joblib.dump(list(columns), f"{MODEL_DIR}/feature_columns.pkl")
-    print("Model, scaler and column list saved to", MODEL_DIR)
+    bundle = {
+        "pipeline": inference_pipeline,
+        "threshold": float(threshold),
+        "columns": list(columns),
+    }
+    joblib.dump(bundle, MODEL_BUNDLE_PATH)
+    print(f"Saved single inference bundle to {MODEL_BUNDLE_PATH} (threshold={threshold:.4f})")
 
 
-def predict_fraud(transaction):
+def load_bundle(path=MODEL_BUNDLE_PATH):
+    return joblib.load(path)
+
+
+def predict_fraud(transaction, bundle=None):
     """transaction = dict with the 30 raw features (Time, V1-V28, Amount)."""
-    model = joblib.load(f"{MODEL_DIR}/fraud_model.pkl")
-    scaler = joblib.load(f"{MODEL_DIR}/scaler.pkl")
-    columns = joblib.load(f"{MODEL_DIR}/feature_columns.pkl")
+    if bundle is None:
+        bundle = load_bundle()
+
+    pipeline = bundle["pipeline"]
+    threshold = bundle["threshold"]
+    columns = bundle["columns"]
 
     row = pd.DataFrame([transaction], columns=columns)
-    row[SCALE_COLS] = scaler.transform(row[SCALE_COLS])
-    prediction = model.predict(row)[0]
-    probability = model.predict_proba(row)[0][1]
+    probability = float(pipeline.predict_proba(row)[0, 1])
+    prediction = int(probability >= threshold)
+
     print("Prediction:", "Potential fraud" if prediction == 1 else "Likely legitimate")
-    print("Fraud probability:", round(probability * 100, 2), "%")
-    return prediction
+    print(f"Fraud probability: {probability * 100:.2f}% (threshold: {threshold * 100:.2f}%)")
+    return {
+        "prediction": prediction,
+        "fraud_probability": probability,
+        "threshold": threshold,
+    }

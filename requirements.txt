@@ -5,5 +5,7 @@ seaborn
 scipy
 scikit-learn
 imbalanced-learn
+xgboost
+lightgbm
 shap
 joblib
