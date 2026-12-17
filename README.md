@@ -52,7 +52,9 @@ The test set contains 56,962 transactions, including 98 frauds.
 | Logistic Regression (weighted) | 0.9722 | 0.7159 | 0.0610 | 0.9184 | 0.1144 |
 | LightGBM (weighted) | 0.8863 | 0.0654 | 0.0736 | 0.8163 | 0.1350 |
 
-<!-- Add model comparison plots here -->
+![Model comparison](plots/model_comparison.png)
+
+![ROC and precision-recall curves](plots/roc_pr_curves.png)
 
 ### Tuned model: Random Forest (weighted)
 
@@ -67,13 +69,15 @@ The test set contains 56,962 transactions, including 98 frauds.
 
 On the test set, the lower threshold catches one more fraud but adds six false alarms. The better choice depends on the relative cost of each error.
 
-<!-- Add threshold and confusion matrix plots here -->
+![Threshold tuning](plots/threshold_tuning.png)
+
+![Confusion matrices](plots/confusion_matrices.png)
 
 ## Explainability
 
 The most influential features are `V14`, `V4`, `V12`, `V10`, `V17` and `V11`. These are anonymised components, so they have no direct business interpretation.
 
-<!-- Add SHAP summary plot here -->
+![SHAP summary](plots/shap_summary.png)
 
 ## Getting started
 
