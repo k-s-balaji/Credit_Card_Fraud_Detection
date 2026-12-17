@@ -9,6 +9,11 @@ from utils import save_plot
 
 def load_data():
     df = pd.read_csv(DATA_PATH)
+    # count the rows before cleaning
+    old = len(df)
+    # remove repeated rows so a copy cannot be in both train and test
+    df = df.drop_duplicates().reset_index(drop=True)
+    print("Duplicate rows removed:", old - len(df))
     print("Rows:", df.shape[0], "| Columns:", df.shape[1])
     return df
 

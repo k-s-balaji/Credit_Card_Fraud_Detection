@@ -72,7 +72,7 @@ def main():
     if not best_name.startswith("Logistic Regression"):
         shap_summary(best_pipeline, X_test, y_test)
 
-    # 7. save ONE inference-only bundle (no SMOTE inside) + test predictions
+    # 7. save ONE inference-only bundle (no SMOTE inside)
     inference_pipeline = build_inference_pipeline(best_pipeline)
     save_artifacts(inference_pipeline, best_threshold, X_train.columns)
 
