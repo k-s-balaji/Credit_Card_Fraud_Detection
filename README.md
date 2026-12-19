@@ -83,12 +83,6 @@ The most influential features are `V14`, `V12`, `V10`, `V4`, `V17` and `V11`. Th
 
 ![SHAP summary](plots/shap_summary.png)
 
-## Limitations
-
-- Recall is 0.75, so about one in four frauds in the test set is missed.
-- The test set has only 95 frauds, so small differences between models are not statistically meaningful.
-- Tuning improved cross-validation PR-AUC only slightly (0.8385 to 0.8438).
-
 ## Getting started
 
 1. Install the dependencies:
